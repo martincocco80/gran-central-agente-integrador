@@ -1,0 +1,169 @@
+{
+  "name": "Alertas – Errores del sistema",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        0
+      ],
+      "id": "d7a6a48d-47cc-4137-b488-56ecfd6604a7",
+      "name": "Nodo Error Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7d4ec141-93c8-4d11-afb0-b8140b3b9555",
+              "name": "workflow",
+              "value": "={{ $json.workflow.name }}",
+              "type": "string"
+            },
+            {
+              "id": "e5a60fed-7b26-47e0-8524-195aec7d0c13",
+              "name": "nodo",
+              "value": "={{ $json.execution.lastNodeExecuted }}",
+              "type": "string"
+            },
+            {
+              "id": "d366384f-6caa-47dd-a3fe-3c9a3b2fd12c",
+              "name": "error",
+              "value": "={{ ($json.execution.error?.message || 'Sin detalle').slice(0, 300) }}",
+              "type": "string"
+            },
+            {
+              "id": "26beb9d8-3d7d-4397-890a-553311eda512",
+              "name": "executionId",
+              "value": "={{ $json.execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "6ce8ad09-a5ea-4f5e-86f7-1a5665035e57",
+              "name": "link",
+              "value": "={{ $json.execution.url }}",
+              "type": "string"
+            },
+            {
+              "id": "720e14de-2f34-4a90-a4d2-cada669b48d1",
+              "name": "fecha",
+              "value": "={{ $now.toFormat('dd/MM/yyyy HH:mm') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -32,
+        0
+      ],
+      "id": "6ab7093e-d2fa-411a-8533-dea8ec8207d9",
+      "name": "Set – Datos de la falla"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0CD8UYV98X",
+          "mode": "list",
+          "cachedResultName": "operaciones-gran-central"
+        },
+        "text": "=🔴 Falla en el sistema Gran Central Workflow: {{ $json.workflow }} \nNodo: {{ $json.nodo }} \nError: {{ $json.error }} \nEjecución: {{ $json.executionId }} ({{ $json.fecha }}) \nRevisar: {{ $json.link }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        192,
+        -112
+      ],
+      "id": "2b077785-cb12-4858-b702-39609c7a6685",
+      "name": "Slack – Alerta a operaciones",
+      "webhookId": "801ad30f-b863-419c-9fd3-5f63210d0d9d",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "EYl0H7XIME7viCzV",
+          "name": "Slack Gran Central"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "ID_CHAT_SUPERVISOR",
+        "text": "=🔴 Falla en el sistema Gran Central Workflow: {{ $json.workflow }} \nNodo: {{ $json.nodo }} \nError: {{ $json.error }} \nEjecución: {{ $json.executionId }} ({{ $json.fecha }}) \nRevisar: {{ $json.link }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        192,
+        112
+      ],
+      "id": "4bdec4eb-4f18-42d1-9ccd-facff410bd94",
+      "name": "Telegram – Alerta al supervisor",
+      "webhookId": "02646d44-0587-4573-a509-7c8c210131b3",
+      "credentials": {
+        "telegramApi": {
+          "id": "sCQa7fMDhpkfIAPa",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Nodo Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set – Datos de la falla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set – Datos de la falla": {
+      "main": [
+        [
+          {
+            "node": "Slack – Alerta a operaciones",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Telegram – Alerta al supervisor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "callerPolicy": "workflowsFromSameOwner",
+    "saveDataErrorExecution": "all"
+  },
+  "versionId": "bf656a35-1e19-47fb-bd76-eb38c0e99969",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "VTDQ2FQ9xAAGqRT7",
+  "tags": []
+}

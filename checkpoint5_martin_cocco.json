@@ -133,13 +133,13 @@
             {
               "id": "127aa58f-9834-43ed-b06c-ed0d65af9e08",
               "name": "email_log",
-              "value": "=martincocco80@gmail.com",
+              "value": "=tu-email@tu-dominio.com",
               "type": "string"
             },
             {
               "id": "28819c85-53f9-420a-9da2-3a2fc4f6a623",
               "name": "chat_supervisor",
-              "value": "8496356796",
+              "value": "ID_CHAT_SUPERVISOR",
               "type": "string"
             },
             {
@@ -1538,7 +1538,7 @@
         },
         "simple": false,
         "filters": {
-          "q": "to:martincocco80+soporte@gmail.com"
+          "q": "to:soporte@tu-dominio.com"
         },
         "options": {
           "downloadAttachments": false
